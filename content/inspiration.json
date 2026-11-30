@@ -1,6 +1,47 @@
 {
   "items": [
     {
+      "id": "exposed-grid",
+      "name": "外露网格",
+      "kind": "母题",
+      "aka": ["Exposed grid", "Hairline structural grid", "Blueprint grid", "Registration mark layout"],
+      "uses": ["CSS Grid", "Hairline borders", "Corner anchor nodes", "Bleed guide lines"],
+      "date": "2026-11-30",
+      "tags": ["视觉", "排版"],
+      "summary": "把原本隐藏的布局参考线画到前台：用极淡的 1px 贯穿细线切分板块并延伸至容器边缘，在横竖交点钉上高对比小方块或小十字，并把栏目标注贴在交点外侧。",
+      "source": { "title": "Loopsii · 首屏与页尾", "url": "https://loopsii.com/", "embed": true, "captured": "2026-11-30", "archive": "https://web.archive.org/web/20261118123728/https://loopsii.com/" },
+      "principle": "拿掉重投影、渐变和厚底色后，白底或浅灰底上的内容块容易显得松散。把瑞士平面网格、印刷裁切线与设计工具画布参考线合在一起，直接暴露出排版的底层脚手架：极淡的 1px 细线负责交代对齐关系，线条穿过交点延伸到边缘（出血感）让人读成“裁切参考线”而不是死板的表格框，再靠交点处一颗 4–5px 的纯黑实心方块收住视线，不用阴影就能让页面绷紧并自带工程与制图质感。",
+      "parts": [
+        {
+          "name": "延伸出边界的 1px 发丝线",
+          "how": "Loopsii 不是给模块加封闭的 border，而是让参考线穿过内容区一直延伸到边缘。实测 DOM 里，首屏横线 .hero_bottom-x-line 用 absolute -left-[100vw] -right-[100vw] h-px（颜色 rgb(192, 192, 192)），竖线 .hero_bottom-y-line 用 -left-px / -right-px w-px；加载框 .loader_line-x / .loader_line-y 同样向四周伸出 100vw / 100vh，线色压淡到 rgba(0, 0, 0, 0.2)；页尾圆角白卡（nav_outro，“Start your loop here”）则用 -left-1/2 -right-1/2 h-px bg-current/20 配合外层裁剪，让四条细线刚好贴到圆角边缘。"
+        },
+        {
+          "name": "骑在交点上的高对比锚点方块",
+          "how": "全页共有 52 个 5×5px 纯黑实心方块（rgb(0, 0, 0)），分别落在加载框四角（.loader_dot）、首屏滑动磁贴区四角（.hero_label-dot）和页尾卡片四角，通过 -left-[0.5px] -top-[0.5px] 精准居中压在 1px 线条交汇处。线极淡、点极黑的反差，是整套线框看起来像“设计画布”而不是普通网格表的关键。"
+        },
+        {
+          "name": "贴紧交点外侧的大写坐标标注",
+          "how": "首屏磁贴区四个黑方块外侧紧贴四枚小号全大写标签：“EDITS”、“TIME MANAGEMENT”、“INVOICES”、“COMMUNICATION”。文字不放进框里抢主体，而是像建筑图纸的轴号或规格注一样贴在参考线外侧，同时顺带交代了产品覆盖的四个场景。"
+        }
+      ],
+      "recipe": "用 relative overflow-hidden 容器包住区块，内部用 pointer-events-none 的绝对定位 1px 线条延伸超出内容框（-left-[100vw] -right-[100vw] 或 -inset-x-1/2），浅色底线色控制在 rgba(0, 0, 0, 0.08–0.2)、深色底控制在 rgba(255, 255, 255, 0.08–0.14)；在交点放 4–6px 的纯色方块或 1px 描边小方框（如 Paper 的 vertex-square），有沟槽时可像 Tailwind CSS 那样用 repeating-linear-gradient(315deg, ...) 填极淡斜线。",
+      "avoid": "不要把线色画太重或给每个小卡片都套一套交点方块，否则会立刻变成杂乱的表格与视觉噪点；窄屏（360px 移动端）横向边距太窄时，延伸线和交点外侧标签会顶边或裁切，需在移动端收起外延标注或隐藏多余竖线。",
+      "similar": [
+        { "title": "Paper", "url": "https://paper.design/", "captured": "2026-11-30", "kind": "描边顶点方块", "note": "roadmap-grid 用 1px 浅灰 border-t border-l 网格线，交点上放了名为 vertex-square 的 12×12px 浅底 1px 描边小方框，更贴近矢量软件控制点。" },
+        { "title": "Dub", "url": "https://dub.co/", "captured": "2026-11-30", "kind": "全页结构线框", "note": "全页每一节统一包在 grid-section 与 max-w-grid-width border-grid-border（rgb(229, 229, 229) 1px 贯穿竖线与横线）里，角落配 16×16 SVG 标记。" },
+        { "title": "Tailwind CSS", "url": "https://tailwindcss.com/", "captured": "2026-11-30", "embed": true, "kind": "发丝线配斜线沟槽", "note": "左右贯穿全高的 1px 发丝线（oklab(0 0 0 / 0.05)）夹着 315° 斜线填充沟槽（repeating-linear-gradient），局部辅以虚线标尺和 5×5 SVG 交点。" },
+        { "title": "Mintlify", "url": "https://www.mintlify.com/", "captured": "2026-11-30", "kind": "纯发丝网格", "note": "整页用 grid-layout 与 rgb(241, 240, 238) 极淡 1px 线切分板块，不放交点方块或十字，是最克制的轻量化变体。" },
+        { "title": "Obys · Grids S03", "url": "https://grids03.obys.agency/", "captured": "2026-11-30", "embed": true, "kind": "标注尺寸的图纸网格", "note": "把“4-COLUMN”、“10 PX GUTTER”、“20 PX MARGIN”直接印在发丝线和沟槽色带上，把版面网格做成可核对的尺寸标注。" }
+      ],
+      "kits": [
+        { "title": "Codrops · Building Loopsii 制作说明", "url": "https://tympanus.net/codrops/2026/11/28/loopsii/", "note": "Loopsii 站点制作复盘，说明了首屏网格与全站视觉系统的来历。" },
+        { "title": "MDN · CSS Grid Layout", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout", "note": "CSS Grid 官方指南，外露参考线应与真实布局轨道对齐，而不是另画一层假装饰。" },
+        { "title": "MDN · repeating-linear-gradient()", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/gradient/repeating-linear-gradient", "note": "Tailwind CSS 官网用来生成 315° 斜线沟槽与虚线参考线的原生 CSS 方法，零图片依赖。" }
+      ],
+      "search": ["exposed hairline grid web design", "blueprint grid corner dots css", "swiss structural grid website", "crop marks wireframe ui"]
+    },
+    {
       "id": "scrollytelling",
       "name": "滚动叙事",
       "kind": "体裁",
