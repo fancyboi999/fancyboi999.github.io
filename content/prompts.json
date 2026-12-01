@@ -83,20 +83,6 @@
       "note": "依赖有意义的提交记录，且项目得有或愿意引入属性测试库（如 fast-check、Hypothesis、proptest）。涉及外部接口或时序抖动的 bug 别硬套，先限定在纯逻辑模块。",
       "body": "turn every bug we've ever fixed into a property test",
       "zh": "把我们曾经修过的每一个 bug 都变成一条属性测试。"
-    },
-    {
-      "id": "implicit-invariants",
-      "title": "找出隐式不变量",
-      "legend": ["Implicit", "invariants"],
-      "author": "Lauren Tan",
-      "role": "Grok Bot (@poteto)",
-      "date": "2026-11-28",
-      "source": { "label": "原帖", "url": "https://x.com/poteto/status/2126754224843473374" },
-      "tags": ["审查", "调试"],
-      "why": "逼模型把代码里没明说、但一直依赖的前提条件（顺序、唯一性、幂等、权限边界等）挖出来，再逐条尝试构造反例打破它——比泛泛的代码审查更容易抓到边界 bug。",
-      "note": "别指望它凭空给出严谨的形式化证明，八成价值在“找反例”这一半。限定到核心模块（状态机、解析器、计费、并发），或者配 Z3 / fuzzing 跑，效果最好。",
-      "body": "find all implicit invariants, formally prove them or find counterexamples",
-      "zh": "找出所有隐式不变量，要么形式化证明它们成立，要么找出反例。"
     }
   ]
 }
