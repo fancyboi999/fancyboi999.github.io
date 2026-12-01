@@ -69,6 +69,20 @@
       "note": "",
       "body": "I want a deeper version of this task, not a bigger one. Before rewriting it: (1) say what a top professional in this field would do here that I'm not asking for; (2) name the rawest material they would start from instead of what has already been digested for me; (3) name the specific methods and tools they would use; (4) say what, other than you or me, would show the result is right. Then rewrite my prompt to ask for exactly that.",
       "zh": "我要的是这件事更深的版本，而不是更大的版本。改写之前：(1) 说出这个领域的顶尖从业者在这里会做、而我没有要求的事；(2) 指出他们会从哪种最原始的材料入手，而不是用别人替我消化过的东西；(3) 说出他们会用的具体方法和工具；(4) 说出除了你和我之外，还有什么能证明结果是对的。然后改写我的 prompt，只要求恰好这些。"
+    },
+    {
+      "id": "bugs-to-property-tests",
+      "title": "把历史 bug 转属性测试",
+      "legend": ["Every bug", "a property test"],
+      "author": "Lauren Tan",
+      "role": "Grok Bot (@poteto)",
+      "date": "2026-11-28",
+      "source": { "label": "原帖", "url": "https://x.com/poteto/status/2126754224843473374" },
+      "tags": ["测试", "调试"],
+      "why": "让 AI 翻 git 历史里修过的 bug，不写死单条回归用例，而是抽成属性测试（property-based test），用随机输入堵住一整类同类回归。",
+      "note": "依赖有意义的提交记录，且项目得有或愿意引入属性测试库（如 fast-check、Hypothesis、proptest）。涉及外部接口或时序抖动的 bug 别硬套，先限定在纯逻辑模块。",
+      "body": "turn every bug we've ever fixed into a property test",
+      "zh": "把我们曾经修过的每一个 bug 都变成一条属性测试。"
     }
   ]
 }
