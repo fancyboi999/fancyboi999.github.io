@@ -1,6 +1,53 @@
 {
   "items": [
     {
+      "id": "holographic-id-card",
+      "name": "全息防伪卡",
+      "kind": "模式",
+      "aka": ["Holographic ID card", "Foil tilt card", "Interactive 3D badge"],
+      "uses": ["CSS 3D transforms", "mix-blend-mode", "Alpha mask", "UV blacklight reveal"],
+      "date": "2026-12-07",
+      "tags": ["交互", "动效", "视觉"],
+      "summary": "把个人简介、活动门票或会员凭证做成一张悬浮在视口中央的塑料防伪证件卡：指针滑过时卡片随角度做 3D 倾斜并扫过彩虹全息光栅，点击可 180° 翻面看背面纪念章，切入暗色模式后在卡片周围浮现紫外荧光防伪纹理。",
+      "source": { "title": "Kai Nair (ikeacrisp) · 首屏证件卡", "url": "https://ikeacrisp.com/", "captured": "2026-12-07", "video": true, "archive": "https://web.archive.org/web/20261207022903/https://ikeacrisp.com/" },
+      "principle": "个人主页的“关于我”或大会报名确认页，如果只放头像加几行履历，很难让人记住，也缺乏“拿到手里的凭证”那种归属感。实体身份证、护照和防伪工牌天然自带高辨识度的信息骨架（姓名、编号、权限等级、肖像、背面印章）和强物理材质预期。把指针坐标实时映射成绕 X/Y 轴的微幅 3D 倾斜，再用混合模式叠上随视线游移的虹彩光泽与微浮雕遮罩，静态卡片立刻变成一块可拿在手里把玩的塑料防伪牌；把次级彩蛋藏在 180° 背面和暗色紫外光态下，也让首屏保持极简而不显得单薄。",
+      "parts": [
+        {
+          "name": "指针驱动的 3D 塑料卡体与双面翻转",
+          "how": "Kai Nair 的首屏中央是一张 518 × 305px 的横向证件卡（.idc-card），采用 transform-style: preserve-3d 与正反两面容器（.idc-face-front / 背面容器）。指针移向卡片右上角时，脚本按相对偏移写入 transform: rotateX(3.56deg) rotateY(5.29deg)，幅度克制在几度以内以避免文字发虚；点击下方 Flip ID（aria-label=\"Flip ID card to the back\"）按钮，卡片绕 Y 轴旋至 rotateY(185.6deg) 露出背面——标着 PASS、IKEACRISP、020801，右侧 3×4 格子里盖着 Japan、Sri Lanka、Malaysia、Thailand、UAE、Singapore、England 等出入境纪念章。"
+        },
+        {
+          "name": "混合模式与 Alpha 遮罩叠加全息光泽",
+          "how": "卡面并非整张 WebGL 贴图，而是由多层绝对定位的 .idc-l / .idc-i 叠加合成。底层 .idc-bg 用 linear-gradient(116.558deg, rgba(76, 224, 209, 0.32), rgba(76, 224, 209, 0) 56.9%) 打底；上层色光块分别挂 mix-blend-mode: color-burn 和 filter: blur(22.75em) 制造柔焦色移；另有两层套着 mask-image: url(\"/id-card/....svg\")、mask-mode: alpha 的反光层和 box-shadow: inset 0 1em 1.9em 0 rgba(255, 255, 255, 0.1) 边缘倒角高光，专门勾出卡片上的几何折线与立面浮雕。"
+        },
+        {
+          "name": "证件式等宽字段与暗色 UV 荧光显影",
+          "how": "正面信息严格按实体安检证排版：顶部标题 IDENTITY CARD 使用 MD Thermochrome（17.75px），编号 020801 与字段 NAME / KAI NAIR、AGE / 24、AFFILIATION / DESIGNER、CLEARANCE / LEVEL VI 使用等宽体 PP Supply Mono（标签 11.83px，值 17.75px）。点击右上角 .theme-switch 切至 data-theme=\"dark\" 后，背景转暗，指针移过卡片时 .uv-bg-glow 从 opacity: 0 升至 0.942、.uv-bg-lines 显影至 opacity: 1，卡面肖像和底纹透出蓝紫与洋红紫外光感。"
+        }
+      ],
+      "recipe": "单张展示优先用纯 CSS + 轻量指针监听实现：外层设 perspective: 1000px，卡体设 transform-style: preserve-3d，正反面各设 backface-visibility: hidden（背面预转 rotateY(180deg)）。监听 pointermove，把归一化坐标 [-0.5, 0.5] 写入 CSS 变量 --rx、--ry、--px、--py 驱动 rotateX/Y（建议限制在 ±8° 内）与多层 repeating-linear-gradient 虹彩光栅（叠 mix-blend-mode: color-dodge 或 color-burn）；想直接套现成组件可选 Atropos、React Bits（Lanyard / Reflective Card / Profile Card / Holo Card）或 Aceternity Comet Card；需要挂绳刚体物理或像 Magpie 那样同时呈现上百张带金属叠边厚度的 3D 卡组时，再上 WebGL / Three.js（React Three Fiber + Rapier）。",
+      "avoid": "不要把这套效果套在需要高频扫读或对比的列表卡片上：大量 filter: blur()、mix-blend-mode 和 3D 图层会迅速推高合成层内存与掉帧风险，移动端 GPU 尤其明显。高饱和全息反光叠在细字上容易拉低对比度，必须把文字层放在光栅之上或压低光泽不透明度，确保正文满足 WCAG AA 对比度。触屏设备没有悬停态，Flip ID 等显式点击按钮不能省略；prefers-reduced-motion: reduce 时需关闭 3D 倾角跟随，只保留平静的点击翻面。实测 Kai Nair 在 360px 窄屏下将卡体等比缩至 308.8 × 184.6px 且无横向溢出，这是移动端底线。",
+      "similar": [
+        { "title": "Magpie · 贡献者卡组", "url": "https://usemagpie.ai/cards?lang=zh", "captured": "2026-12-07", "kind": "开源贡献者金属卡组", "note": "全屏 WebGL 渲染整套社区贡献者金属卡，支持「翻阅 / 卡夹 / 铺开 / 星河」四种 3D 阵型与检索；卡片按贡献分层为黑曜金、金、银三种材质并带实体金属叠边厚度，右上角嵌一枚彩虹漩涡喜鹊全息防伪标，点击单卡（如 No. 0001 XIAOZHU1337 · 首席全栈喜鹊）可翻面，点「打开卡片」进入独立分享页 /c/xiaozhu1337 保存图片并查看致谢版本。" },
+        { "title": "Pokémon Cards CSS", "url": "https://poke-holo.simey.me/", "captured": "2026-12-07", "embed": true, "kind": "集换式全息卡牌", "note": "网页全息卡的经典开源标本，悬停卡牌时实时写入 --pointer-x、--pointer-y、--pointer-from-center 等 CSS 变量，分别用 mix-blend-mode: color-dodge（.card__shine）与 hard-light（.card__glare）模拟稀有卡牌的镭射闪膜。" },
+        { "title": "Vercel · 3D Event Badge", "url": "https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber", "captured": "2026-12-07", "kind": "物理挂绳大会工牌", "note": "Vercel Ship 活动工牌的完整制作复盘，文中嵌入两枚 593px 宽的 Sandpack 实时演示，用 React Three Fiber 与 Rapier 物理关节把可拖拽、会晃动的 3D 挂绳工牌直接放进网页。" },
+        { "title": "Aave · Ghost Pass（Design Spells 录屏）", "url": "https://designspells.com/spells/ghost-pass-animation-on-aave", "captured": "2026-12-07", "kind": "移动端炫彩邀请票", "note": "Aave 移动端 App 内的 waitlist 跳过凭证（Single use Ghost Pass，编号 2KEFONMN），把一次性邀请码做成带齿孔撕边与炫彩紫光的全息实体门票，适合移动端分享与核销场景。" },
+        { "title": "Atropos", "url": "https://atroposjs.com/", "captured": "2026-12-07", "embed": true, "kind": "多层视差倾斜卡", "note": "3D 视差卡片库官网自身即演示，首屏卡片悬停时 .atropos-rotate 施加 matrix3d 倾角，页内用 39 个 data-atropos-offset 图层把背景、前景与高光拆成不同景深。" }
+      ],
+      "kits": [
+        { "title": "Pokémon Cards CSS 仓库", "url": "https://github.com/simeydotme/pokemon-cards-css", "note": "Svelte + 纯 CSS 实现数十种镭射与全息光泽配方，可直接借鉴 --pointer-x/y 映射与混合模式层级，GPL-3.0 协议。" },
+        { "title": "React Bits · Lanyard", "url": "https://reactbits.dev/components/lanyard", "embed": true, "note": "可拖拽、甩动并点击翻面的 3D 弹性织带挂绳工牌 React 组件，适合复刻大会工牌路线。" },
+        { "title": "React Bits · Reflective Card", "url": "https://reactbits.dev/components/reflective-card", "embed": true, "note": "金属反光证件卡组件（Verified / Active / ID number），随倾斜捕捉环境光，并支持映射实时摄像头或循环视频反光。" },
+        { "title": "React Bits · Profile Card", "url": "https://reactbits.dev/components/profile-card", "embed": true, "note": "倾斜时透过平铺底纹泛出全息箔光的个人档案卡 React 组件，贴近人物名片/主页首屏场景。" },
+        { "title": "React Bits · Holo Card", "url": "https://reactbits.dev/components/holo-card", "embed": true, "note": "带真实全息箔与闪粉随倾角闪烁的集换式卡片 React 组件。" },
+        { "title": "Aceternity UI · Comet Card", "url": "https://ui.aceternity.com/components/comet-card", "embed": true, "note": "源自 Perplexity Comet 官网的 3D 透视倾斜卡片 React/Tailwind 组件，接入轻量。" },
+        { "title": "Atropos", "url": "https://atroposjs.com/", "embed": true, "note": "零依赖触摸友好型 3D 视差倾斜卡库，支持原生 JS、React 与 Web Component，MIT 协议。" },
+        { "title": "MDN · mix-blend-mode", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mix-blend-mode", "note": "color-dodge、color-burn、hard-light 等模拟金属镭射与虹彩叠光的原生 CSS 混合模式文档。" },
+        { "title": "MDN · transform-style", "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/transform-style", "note": "卡片双面 3D 翻转必需的 preserve-3d 与背面隐藏机制规范文档。" }
+      ],
+      "search": ["holographic foil card css", "3d tilt id card web", "mix-blend-mode holographic shine", "interactive 3d event badge"]
+    },
+    {
       "id": "exposed-grid",
       "name": "外露网格",
       "kind": "母题",
