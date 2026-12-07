@@ -81,7 +81,7 @@ function External({ item }) {
       {item.kind ? <span className="chip insp-kind">{item.kind}</span> : null}
       <span className="insp-link-note">{item.note}</span>
       <span className="insp-link-foot">
-        <span className="shelf-domain">{item.domain}{item.captured ? ` · ${item.captured} 核实` : ""}{item.archive ? <> · <a className="insp-archive" href={item.archive} target="_blank" rel="noopener">存档</a></> : null}</span>
+        <span className="shelf-domain">{item.domain}{item.archive ? <> · <a className="insp-archive" href={item.archive} target="_blank" rel="noopener">存档</a></> : null}</span>
         {item.embed ? <button type="button" className="insp-peek" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "收起" : "预览"}</button> : null}
       </span>
       {open ? <LiveFrame url={item.url} title={item.title} /> : null}
@@ -116,7 +116,7 @@ export function InspirationDetail() {
           <span className="lift-card shelf-media insp-media">
             {item.video ? <Clip src={item.video} poster={item.image} title={item.source.title} /> : <img src={item.image} alt={`${item.source.title} 首屏截图`} decoding="async" width="800" height="500" />}
           </span>
-          <span className="shelf-domain">原始设计 · {item.source.title} · {item.source.domain} · {item.source.captured} 核实</span>
+          <span className="shelf-domain">原始设计 · {item.source.title} · {item.source.domain}</span>
         </a>
       )}
       {item.source.archive ? <a className="shelf-domain insp-archive" href={item.source.archive} target="_blank" rel="noopener">原始设计的存档</a> : null}
